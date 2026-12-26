@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/nahidhasan98/remind-name/config"
@@ -12,5 +13,6 @@ func Index(c *gin.Context) {
 		"Title":         "Remind The Names of Allah (SWT)",
 		"AppName":       "Remind Name",
 		"VersionString": config.VERSION_STRING,
+		"Year":          time.Now().Year(),
 	})
 }
