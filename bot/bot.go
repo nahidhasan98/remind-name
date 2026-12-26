@@ -13,6 +13,9 @@ import (
 // ErrSendingDisabled is returned when a notification is attempted outside production.
 var ErrSendingDisabled = errors.New("sending to users is disabled outside production")
 
+// ErrUndeliverable marks a permanent failure, e.g. the user blocked the bot.
+var ErrUndeliverable = errors.New("user cannot be reached")
+
 // Bot is implemented by each platform-specific bot.
 type Bot interface {
 	Start(ctx context.Context)

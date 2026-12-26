@@ -159,6 +159,18 @@ func (repo *repository) updateLastSent(sub *Subscription, lastSentAt int64) erro
 	return repo.updateSubscriptionFields(filter, updateFields)
 }
 
+func (repo *repository) postponeNotification(sub *Subscription, attemptedAt int64) error {
+	filter := bson.M{"_id": sub.ID}
+	updateFields := bson.D{
+		{Key: "$set", Value: bson.D{
+			{Key: "last_sent_at", Value: attemptedAt},
+			{Key: "updated_at", Value: time.Now().Unix()},
+		}},
+	}
+
+	return repo.updateSubscriptionFields(filter, updateFields)
+}
+
 func (repo *repository) deleteUnverifiedSubscription(sub *Subscription) error {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()

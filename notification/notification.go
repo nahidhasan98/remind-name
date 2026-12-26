@@ -2,6 +2,7 @@ package notification
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -29,12 +30,11 @@ func NewNotificationService() *NotificationService {
 }
 
 // generateMessage generates notification message for a subscription
-func (ns *NotificationService) generateMessage(sub *subscription.Subscription) string {
+func (ns *NotificationService) generateMessage(sub *subscription.Subscription) (string, error) {
 	nextID := (sub.LastSentID % 99) + 1
 	name, err := ns.nameService.GetName(nextID)
 	if err != nil {
-		logger.Error("Error fetching name: %v", err)
-		return ""
+		return "", fmt.Errorf("error fetching name: %w", err)
 	}
 
 	// Using simpler bidirectional control:
@@ -44,14 +44,32 @@ func (ns *NotificationService) generateMessage(sub *subscription.Subscription) s
 		name.ID,
 		name.Languages["ar"].Transliteration,
 		name.Languages["en"].Transliteration,
-		name.Languages["en"].Meaning)
+		name.Languages["en"].Meaning), nil
 }
 
 // sendNotification sends notification to a subscriber
-func (ns *NotificationService) sendNotification(sub *subscription.Subscription) {
-	message := ns.generateMessage(sub)
-	if err := ns.botManager.SendMessage(sub, message); err != nil {
-		logger.Error("Failed to send notification: %v", err)
+func (ns *NotificationService) sendNotification(sub *subscription.Subscription) error {
+	message, err := ns.generateMessage(sub)
+	if err != nil {
+		return err
+	}
+	return ns.botManager.SendMessage(sub, message)
+}
+
+// notify sends the next name and records the result. A temporary failure records
+// nothing, so it is retried on the next tick. An unreachable user is retried with
+// the same name after their usual interval.
+func (ns *NotificationService) notify(sub *subscription.Subscription, now int64) {
+	err := ns.sendNotification(sub)
+	switch {
+	case err == nil:
+		ns.subscriptionService.UpdateLastSent(sub, now)
+		logger.Info("Sent notification to %s", sub.Username)
+	case errors.Is(err, bot.ErrUndeliverable):
+		logger.Warn("Could not reach %s, will retry after the interval: %v", sub.Username, err)
+		ns.subscriptionService.PostponeNotification(sub, now)
+	default:
+		logger.Error("Failed to send notification to %s: %v", sub.Username, err)
 	}
 }
 
@@ -76,7 +94,7 @@ func (ns *NotificationService) checkAndSendNotifications() {
 
 	// Start workers
 	for i := 0; i < workerCount; i++ {
-		go func(workerID int) {
+		go func() {
 			for sub := range jobChan {
 				loc, err := time.LoadLocation(sub.Timezone)
 				if err != nil {
@@ -89,13 +107,11 @@ func (ns *NotificationService) checkAndSendNotifications() {
 				currentTimeInSeconds := now.Hour()*3600 + now.Minute()*60
 
 				if currentTimeInSeconds >= sub.TimeFrom && currentTimeInSeconds <= sub.TimeTo {
-					ns.sendNotification(&sub)
-					ns.subscriptionService.UpdateLastSent(&sub, currentUTCTime)
-					logger.Info("Worker %d sent notification to %s", workerID, sub.Username)
+					ns.notify(&sub, currentUTCTime)
 				}
 				wg.Done()
 			}
-		}(i)
+		}()
 	}
 
 	// Send jobs

@@ -301,6 +301,16 @@ func (service *SubscriptionService) UpdateLastSent(sub *Subscription, lastSentAt
 	return nil
 }
 
+// PostponeNotification waits for the next interval without moving on to the next name.
+func (service *SubscriptionService) PostponeNotification(sub *Subscription, attemptedAt int64) error {
+	if err := service.repo.postponeNotification(sub, attemptedAt); err != nil {
+		logger.Error("Error postponing notification for username: %s, error: %v", sub.Username, err)
+		return errors.New(helper.SomethingWentWrong)
+	}
+
+	return nil
+}
+
 // FindSubscription finds a subscription by username/platform/user_idStr, handling Telegram logic
 func (service *SubscriptionService) FindSubscription(username, platform, user_idStr string) (*Subscription, error) {
 	if platform == "Telegram" {

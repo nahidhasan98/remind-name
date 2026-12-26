@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -86,7 +87,12 @@ func (t *TelegramBot) SendMessageToUser(username, message string) error {
 
 	_, err = t.Bot.Send(recipient, message)
 	if err != nil {
-		return fmt.Errorf("failed to send message: %v", err)
+		// Telegram answers 400/403 when the chat is gone or the bot is blocked
+		var teleErr *tele.Error
+		if errors.As(err, &teleErr) && (teleErr.Code == 400 || teleErr.Code == 403) {
+			return fmt.Errorf("%w: %v", ErrUndeliverable, err)
+		}
+		return fmt.Errorf("failed to send message: %w", err)
 	}
 
 	logger.Info("Message sent to user %s: %s", recipient.Username, message)
