@@ -10,3 +10,6 @@ bin/remind
 
 # logs
 logs/*.log
+
+# macOS
+.DS_Store
