@@ -31,8 +31,12 @@ func (service *FeedbackService) SaveFeedback(data *Feedback) (*Response, error) 
 
 	logger.Info("Feedback saved successfully for: %v", data.CreatedAt)
 
+	return savedResponse(), nil
+}
+
+func savedResponse() *Response {
 	return &Response{
 		Status:  true,
 		Message: "Thank you for your feedback! We appreciate your input.",
-	}, nil
+	}
 }

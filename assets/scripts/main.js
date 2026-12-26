@@ -237,6 +237,8 @@ function feedbackFormHandling() {
         request.done(function (response) {
             // console.log(response);
             showToast("success", response.Message);
+            // Clear the form so that it can't be submitted again while the modal closes
+            $("#" + form)[0].reset();
             $("#feedbackModal").modal("hide");
         });
 
