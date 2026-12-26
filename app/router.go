@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/nahidhasan98/remind-name/bot"
+	"github.com/nahidhasan98/remind-name/config"
 	"github.com/nahidhasan98/remind-name/feedback"
 	"github.com/nahidhasan98/remind-name/subscription"
 	"github.com/nahidhasan98/remind-name/web"
@@ -29,8 +30,10 @@ func (app *App) RegisterRoute() {
 	feedbackHandler := feedback.NewHandler()
 	app.POST("/feedback", feedbackHandler.SaveFeedback)
 
-	// telegram bot webhook
-	app.POST("/teleweb", gin.WrapH(bot.Telegram_Webhook))
+	// telegram bot webhook (other modes use long polling)
+	if config.IsProduction() {
+		app.POST("/teleweb", gin.WrapH(bot.Telegram_Webhook))
+	}
 
 	// auto pull build restart
 	// apbrRG := app.Group("/apbr")

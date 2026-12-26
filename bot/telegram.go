@@ -2,6 +2,9 @@ package bot
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"strconv"
 	"time"
@@ -21,6 +24,15 @@ var Telegram_Webhook = &tele.Webhook{
 		PublicURL: config.TELEGRAM_WEBHOOK_ENDPOINT,
 	},
 	DropUpdates: true,
+	SecretToken: webhookSecret(config.TELEGRAM_BOT_TOKEN),
+}
+
+// webhookSecret derives the secret Telegram sends with every webhook request,
+// so that forged requests can be rejected without an extra config value.
+func webhookSecret(botToken string) string {
+	mac := hmac.New(sha256.New, []byte(botToken))
+	mac.Write([]byte("telegram-webhook"))
+	return hex.EncodeToString(mac.Sum(nil))
 }
 
 var Telegram_LongPoller = &tele.LongPoller{

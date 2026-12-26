@@ -12,3 +12,12 @@ func TestSendMessageToUserDisabledOutsideProduction(t *testing.T) {
 		t.Fatalf("got %v, want ErrSendingDisabled", err)
 	}
 }
+
+func TestWebhookHasSecret(t *testing.T) {
+	if Telegram_Webhook.SecretToken == "" {
+		t.Fatal("webhook has no secret token")
+	}
+	if webhookSecret("a") == webhookSecret("b") {
+		t.Fatal("secret does not depend on the bot token")
+	}
+}
