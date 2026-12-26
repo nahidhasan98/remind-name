@@ -38,7 +38,7 @@ func NewTelegramBot() (*TelegramBot, error) {
 		Poller: Telegram_LongPoller,
 	}
 
-	if config.APP_MODE == "production" {
+	if config.IsProduction() {
 		pref = tele.Settings{
 			Token:  config.TELEGRAM_BOT_TOKEN,
 			Poller: Telegram_Webhook,
@@ -62,6 +62,10 @@ func (t *TelegramBot) GetPlatformName() string {
 
 // SendMessageToUser sends a message to a specific user
 func (t *TelegramBot) SendMessageToUser(username, message string) error {
+	if !config.IsProduction() {
+		return ErrSendingDisabled
+	}
+
 	user_idStr, err := strconv.ParseInt(username, 10, 64)
 	if err != nil {
 		return fmt.Errorf("invalid username: %v", err)

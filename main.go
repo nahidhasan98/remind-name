@@ -58,6 +58,12 @@ func startWebServer(ctx context.Context, wg *sync.WaitGroup) *myApp.App {
 
 // Start the notification scheduler with context & waitgroup
 func startNotificationScheduler(ctx context.Context, wg *sync.WaitGroup) {
+	// Never notify real users from a development or testing run
+	if !config.IsProduction() {
+		logger.Info("Notification scheduler disabled: APP_MODE is %q.", config.APP_MODE)
+		return
+	}
+
 	notificationService := notification.NewNotificationService()
 
 	wg.Add(1)

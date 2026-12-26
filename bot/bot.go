@@ -2,12 +2,16 @@ package bot
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 
 	"github.com/nahidhasan98/remind-name/logger"
 	"github.com/nahidhasan98/remind-name/subscription"
 )
+
+// ErrSendingDisabled is returned when a notification is attempted outside production.
+var ErrSendingDisabled = errors.New("sending to users is disabled outside production")
 
 // Bot is implemented by each platform-specific bot.
 type Bot interface {
