@@ -1,11 +1,17 @@
 package subscription
 
 import (
+	"errors"
 	"time"
 
 	"github.com/nahidhasan98/remind-name/config"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
+
+// ignoreCase makes string comparisons case-insensitive.
+var ignoreCase = &options.Collation{Locale: "en", Strength: 2}
 
 type repository struct {
 	Collection string
@@ -24,7 +30,12 @@ func (repo *repository) getSubscriptionByUsernameAndPlatform(username string, pl
 	collection := DB.Collection(repo.Collection)
 
 	var sub Subscription
-	err := collection.FindOne(ctx, bson.M{"username": username, "platform": platform}).Decode(&sub)
+	filter := bson.M{"username": username, "platform": platform}
+	err := collection.FindOne(ctx, filter).Decode(&sub)
+	if errors.Is(err, mongo.ErrNoDocuments) && platform == "Telegram" {
+		// Telegram usernames are case-insensitive
+		err = collection.FindOne(ctx, filter, options.FindOne().SetCollation(ignoreCase)).Decode(&sub)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -177,6 +188,11 @@ func (repo *repository) deleteUnverifiedSubscription(sub *Subscription) error {
 		"status":   bson.M{"$in": []int8{0, 2}}, // Only delete unverified (0) or unsubscribed (2) subscriptions
 	}
 
-	_, err := collection.DeleteOne(ctx, filter)
+	opts := options.Delete()
+	if sub.Platform == "Telegram" {
+		opts.SetCollation(ignoreCase)
+	}
+
+	_, err := collection.DeleteOne(ctx, filter, opts)
 	return err
 }
