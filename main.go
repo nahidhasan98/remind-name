@@ -94,6 +94,10 @@ func main() {
 	initializeLogger()
 	logger.Info("Starting Remind Name application...")
 
+	// Prepare the database
+	config.EnsureIndexes()
+	defer config.DBDisconnect()
+
 	// Create a context for graceful shutdown
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

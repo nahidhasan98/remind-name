@@ -1,7 +1,6 @@
 package subscription
 
 import (
-	"context"
 	"time"
 
 	"github.com/nahidhasan98/remind-name/config"
@@ -21,7 +20,6 @@ func newRepository() *repository {
 func (repo *repository) getSubscriptionByUsernameAndPlatform(username string, platform string) (*Subscription, error) {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
@@ -37,7 +35,6 @@ func (repo *repository) getSubscriptionByUsernameAndPlatform(username string, pl
 func (repo *repository) getSubscriptionForTelegramByUserID(user_idStr string) (*Subscription, error) {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
@@ -53,7 +50,6 @@ func (repo *repository) getSubscriptionForTelegramByUserID(user_idStr string) (*
 func (repo *repository) createSubscription(data *Subscription) error {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
@@ -64,7 +60,6 @@ func (repo *repository) createSubscription(data *Subscription) error {
 func (repo *repository) updateSubscriptionFields(filter bson.M, updateFields bson.D) error {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
@@ -112,7 +107,6 @@ func (repo *repository) updateSubscriptionStatus(sub *Subscription, status int8)
 func (repo *repository) getSubscriptionsForDueNotification(currentUTCTime int64) ([]Subscription, error) {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
@@ -130,14 +124,14 @@ func (repo *repository) getSubscriptionsForDueNotification(currentUTCTime int64)
 		},
 	}
 
-	cursor, err := collection.Find(context.TODO(), filter)
+	cursor, err := collection.Find(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
-	defer cursor.Close(context.TODO())
+	defer cursor.Close(ctx)
 
 	var subs []Subscription
-	if err = cursor.All(context.TODO(), &subs); err != nil {
+	if err = cursor.All(ctx, &subs); err != nil {
 		return nil, err
 	}
 
@@ -174,7 +168,6 @@ func (repo *repository) postponeNotification(sub *Subscription, attemptedAt int6
 func (repo *repository) deleteUnverifiedSubscription(sub *Subscription) error {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 

@@ -19,7 +19,6 @@ func (repo *repository) getPlatformDetailsByName(name string) (*Platform, error)
 	// connecting to DB
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
@@ -36,7 +35,6 @@ func (repo *repository) getAllPlatforms() ([]Platform, error) {
 	// connecting to DB
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 

@@ -31,7 +31,6 @@ func MigrateJSONToMongo(collectionName string, jsonFileName string) error {
 	// Check if data already exists
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(collectionName)
 	count, err := collection.CountDocuments(ctx, bson.M{})

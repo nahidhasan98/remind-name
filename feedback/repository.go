@@ -17,7 +17,6 @@ func newRepository() *repository {
 func (repo *repository) saveFeedback(data *Feedback) error {
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 

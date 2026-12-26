@@ -20,7 +20,6 @@ func (repo *repository) getName(id int) (*Name, error) {
 	// connecting to DB
 	DB, ctx, cancel := config.DBConnect()
 	defer cancel()
-	defer DB.Client().Disconnect(ctx)
 
 	collection := DB.Collection(repo.Collection)
 
