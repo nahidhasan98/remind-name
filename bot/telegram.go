@@ -19,8 +19,8 @@ import (
 
 var subService = subscription.NewSubscriptionService()
 
+// Telegram_Webhook has no Listen address because the web server serves it at /teleweb.
 var Telegram_Webhook = &tele.Webhook{
-	Listen: fmt.Sprintf(":%v", config.APP_PORT),
 	Endpoint: &tele.WebhookEndpoint{
 		PublicURL: config.TELEGRAM_WEBHOOK_ENDPOINT,
 	},
