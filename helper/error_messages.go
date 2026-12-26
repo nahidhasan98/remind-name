@@ -1,6 +1,10 @@
 package helper
 
-import "errors"
+import (
+	"errors"
+	"unicode"
+	"unicode/utf8"
+)
 
 const (
 	NotSubscriber        = "not_subscriber"
@@ -47,7 +51,8 @@ func FormatErrorMessage(msg string) string {
 		return msg
 	}
 	// Capitalize first letter
-	formatted := string(msg[0]-32) + msg[1:]
+	first, size := utf8.DecodeRuneInString(msg)
+	formatted := string(unicode.ToUpper(first)) + msg[size:]
 	// Add period if not present
 	if formatted[len(formatted)-1] != '.' {
 		formatted += "."
